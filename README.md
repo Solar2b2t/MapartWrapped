@@ -11,3 +11,5 @@ The 2026 snapshot covers Discord posts and reactions from 1 January through 11 D
 `assets/background.webp` and `assets/background-mobile.webp` are optimized WebP derivatives of the existing `assets/background.png` mosaic (which remains in the repository as the source).
 
 Shoutout P529 for the Spawn-Render & the help :)
+
+"I really spent 9$ of credits on a half-broken shi fork, I'm not xqc, well atleast it was fun though" -Solar
