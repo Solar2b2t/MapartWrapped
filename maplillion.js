@@ -51,6 +51,10 @@
     }
     const selectedIds = new Set((Array.isArray(posts) ? posts : []).filter(p => p && typeof p.id === 'string').map(p => p.id));
     const selected = artist === null ? entries : entries.filter(e => selectedIds.has(e.post.id) && e.artists.includes(normalize(artist)));
+    if (!entries.length) return [];
+    if (artist !== null && !selected.length) return [];
+    const optionPool = artist === null ? entries : selected;
+    const uniqueTitles = new Set(optionPool.map(e => normalize(e.row.name))).size;
     const size = e => Number.isSafeInteger(e.row.width) && e.row.width > 0 &&
       Number.isSafeInteger(e.row.height) && e.row.height > 0 && Number.isSafeInteger(e.row.width * e.row.height)
       ? e.row.width * e.row.height : null;
@@ -58,11 +62,10 @@
       const time = Date.parse(e.post.sent_at);
       return Number.isFinite(time) ? new Date(time).toISOString().slice(0, 7) : null;
     };
-    if (!entries.length) return [];
-    const month = entries.map(monthOf).find(Boolean);
+    const month = optionPool.map(monthOf).find(Boolean);
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const monthName = month ? monthNames[Number(month.slice(5, 7)) - 1] : 'an archived month';
-    const first = entries[0];
+    const first = optionPool[0];
     const initial = [...normalize(first.row.name)][0];
     const titleLength = [...normalize(first.row.name)].length;
     const firstType = normalize(first.row.type);
@@ -109,10 +112,15 @@
       });
       return {id, prompt, items};
     }
-    const questions = [question('artist', artist !== null && selected.length ? `Name a map by ${artist}` : 'Name a map in the archive', selected.length ? selected : entries)];
+    if (artist !== null && uniqueTitles < 12) {
+      return Array.from({length: uniqueTitles}, () => question('artist', `Name a map by ${artist}`, selected));
+    }
+    const questions = [question('artist', artist !== null ? `Name a map by ${artist}` : 'Name a map in the archive', optionPool)];
+    const seenPrompts = new Set([questions[0].prompt]);
     for (const [id, prompt, predicate] of options) {
-      const matching = entries.filter(predicate);
-      if (matching.length) questions.push(question(id, prompt, matching));
+      if (seenPrompts.has(prompt)) continue;
+      const matching = optionPool.filter(predicate);
+      if (matching.length) { questions.push(question(id, prompt, matching)); seenPrompts.add(prompt); }
       if (questions.length === 12) break;
     }
     return questions.length === 12 ? questions : [];
@@ -219,21 +227,23 @@
       <div class="maplillion-hud">
         <div class="maplillion-top"><p class="maplillion-progress"></p><span class="maplillion-timer" role="timer" aria-label="Time remaining">25s</span><button type="button" class="maplillion-fullscreen">Fullscreen</button></div>
         <p class="maplillion-fullscreen-status" role="status" hidden></p>
-        <div class="maplillion-brand"><h2>Mapillion</h2><p class="maplillion-splash">Render by P529 <img src="assets/emoji/658738551944380441.png" alt=":mapart_soul:"></p></div>
-        <h2 class="maplillion-prompt" hidden></h2>
+        <div class="maplillion-brand"><h3>Mapillion</h3><p class="maplillion-splash">Render by P529 <img src="assets/emoji/658738551944380441.png" alt=":mapart_soul:"></p></div>
+        <h3 class="maplillion-prompt" hidden></h3>
+        <p class="maplillion-live" role="status" aria-live="polite"></p>
         <div class="maplillion-bottom">
+          <p class="maplillion-howto">Name a map matching the prompt. Less-reacted posts go deeper. 25 seconds per round; press Enter to submit (suggestions may need a second Enter).</p>
           <div class="maplillion-result" role="status" aria-live="polite"></div>
           <button type="button" class="maplillion-start">Start</button>
           <form class="maplillion-form" hidden><label>Map name<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="maplillion-actions"><button type="submit">Submit</button><button type="button" class="maplillion-skip">Skip round</button></div></form>
           <button type="button" class="maplillion-next" hidden>Next round</button>
         </div>
-        <button type="button" class="maplillion-sound" aria-pressed="true" aria-label="Turn game sound off">Sound on</button>
+        <button type="button" class="maplillion-sound" aria-pressed="true" aria-label="Game sound">Sound on</button>
         <div class="maplillion-info">
           <button type="button" class="maplillion-info-button" aria-label="About the game" aria-expanded="false" aria-controls="maplillion-info-body">i</button>
-          <div id="maplillion-info-body" class="maplillion-info-body" hidden><p>Fewer reactions among matching posts with known counts mean a deeper descent. Equal counts share a rank; titles in multiple posts use their average rank. Missing or uniform counts have no rarity estimate.</p><p>Drag to pan, use the zoom buttons or scroll to zoom, and double-click to reset the camera.</p><p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></div>
+          <div id="maplillion-info-body" class="maplillion-info-body" hidden><p>Fewer reactions among matching posts with known counts mean a deeper descent. Equal counts share a rank; titles in multiple posts use their average rank. Missing or uniform counts have no rarity estimate.</p><p>Drag or use arrow keys to pan, use the zoom buttons or scroll to zoom, and double-click or press 0 to reset the camera.</p><p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></div>
         </div>
         <section class="maplillion-final" hidden aria-label="Mapillion results"><button type="button" class="maplillion-final-fullscreen" hidden>Exit fullscreen</button><div class="maplillion-final-inner">
-          <h2>Mapillion</h2><p class="maplillion-final-depth"></p>
+          <h3>Mapillion</h3><p class="maplillion-final-depth"></p>
           <p class="maplillion-final-fastest"></p><p class="maplillion-final-best"></p>
           <label>Share your result<textarea class="maplillion-share-text" readonly rows="4"></textarea></label>
           <div class="maplillion-final-actions"><button type="button" class="maplillion-copy">Copy result</button><button type="button" class="maplillion-replay">Play again</button></div>
@@ -272,7 +282,8 @@
         return;
       }
       const seconds = Math.ceil(remaining / 1000);
-      timer.textContent = `${seconds}s`;
+      timer.textContent = seconds <= 5 ? `${seconds}s left` : `${seconds}s`;
+      timer.setAttribute('aria-label', seconds <= 5 ? `${seconds} seconds left` : `${seconds} seconds remaining`);
       timer.dataset.urgent = String(seconds <= 5);
       if (inView && !document.hidden && worldNode.dataset.ready === 'true') {
         deadline = performance.now() + remaining;
@@ -299,6 +310,15 @@
       const visibleDepth = Number(worldNode.dataset.depthBlocks) || 0;
       $('.maplillion-progress').textContent = `Round ${round}/${game.limit} · ${visibleDepth} blocks`;
     }
+    function setBackgroundInert(inert) {
+      for (const selector of ['.ml-world', '.maplillion-top', '.maplillion-brand', '.maplillion-prompt', '.maplillion-bottom', '.maplillion-sound', '.maplillion-info']) {
+        const node = $(selector);
+        if (!node) continue;
+        node.inert = inert;
+        if (inert) node.setAttribute('inert', '');
+        else node.removeAttribute('inert');
+      }
+    }
     function showRound() {
       pendingSuggestion = null;
       next.hidden = true;
@@ -316,12 +336,15 @@
         const url = new URL(location.href); url.search = ''; url.hash = '';
         $('.maplillion-share-text').value = shareResult(game, url.href);
         $('.maplillion-copy-status').textContent = '';
+        setBackgroundInert(true);
         $('.maplillion-final').hidden = false;
         $('.maplillion-copy').focus();
       } else {
         delete shell.dataset.zone;
+        setBackgroundInert(false);
         $('.maplillion-prompt').textContent = game.questions[game.round].prompt;
         $('.maplillion-prompt').hidden = false;
+        $('.maplillion-live').textContent = `Round ${game.round + 1} of ${game.limit}. ${game.questions[game.round].prompt}`;
         form.hidden = false; input.value = '';
         result.hidden = true;
         input.focus();
@@ -389,6 +412,7 @@
     function reset() {
       generation++; game = createGame(questions);
       delete shell.dataset.zone;
+      setBackgroundInert(false);
       $('.maplillion-final').hidden = true;
       world.setDepth(0); showRound();
     }
@@ -402,12 +426,22 @@
         shell.style.removeProperty('height');
       }
     }
+    let wasFullscreen = false;
     function syncFullscreen() {
       const expanded = document.fullscreenElement === shell || shell.classList.contains('maplillion-expanded');
       syncViewport();
       full.textContent = expanded ? 'Exit fullscreen' : 'Fullscreen';
       full.setAttribute('aria-pressed', String(expanded));
       $('.maplillion-final-fullscreen').hidden = !expanded;
+      if (expanded && !wasFullscreen) wasFullscreen = true;
+      else if (!expanded && wasFullscreen) {
+        wasFullscreen = false;
+        requestAnimationFrame(() => {
+          if (destroyed || document.fullscreenElement === shell || shell.classList.contains('maplillion-expanded')) return;
+          const target = $('.maplillion-final').hidden ? full : $('.maplillion-copy');
+          target?.focus();
+        });
+      }
     }
     async function toggleFullscreen() {
       const status = $('.maplillion-fullscreen-status');
@@ -436,15 +470,31 @@
         event.preventDefault(); event.stopImmediatePropagation();
         if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
         else shell.classList.remove('maplillion-expanded');
-        syncFullscreen(); full.focus();
+        syncFullscreen(); ($('.maplillion-final').hidden ? full : $('.maplillion-copy')).focus();
       }
     }
-    const stopKeys = event => event.stopPropagation();
+    const onShellKey = event => {
+      if (event.key === 'Tab' && (document.fullscreenElement === shell || shell.classList.contains('maplillion-expanded'))) {
+        const focusables = [...shell.querySelectorAll('button, input, textarea, select, a[href], [tabindex]')]
+          .filter(el => !el.disabled && !el.hidden && !el.closest('[hidden]') && !el.closest('[inert]') && el.tabIndex >= 0 && el.getClientRects().length);
+        if (focusables.length) {
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          const current = document.activeElement;
+          if (event.shiftKey && (current === first || !shell.contains(current))) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && (current === last || !shell.contains(current))) { event.preventDefault(); first.focus(); }
+        }
+      }
+      event.stopPropagation();
+    };
     $('.maplillion-start').addEventListener('click', () => {
+      shell.classList.add('is-playing');
+      shell.scrollIntoView({block: 'start', behavior: 'auto'});
       $('.maplillion-start').hidden = true;
       $('.maplillion-brand').hidden = true;
+      $('.maplillion-howto').hidden = true;
       clearInterval(splashTimer);
       world.setSound($('.maplillion-sound').getAttribute('aria-pressed') === 'true');
+      world.load?.();
       showRound();
     });
     $('.maplillion-replay').addEventListener('click', reset);
@@ -470,7 +520,6 @@
     $('.maplillion-sound').addEventListener('click', event => {
       const enabled = event.currentTarget.getAttribute('aria-pressed') !== 'true';
       event.currentTarget.setAttribute('aria-pressed', String(enabled));
-      event.currentTarget.setAttribute('aria-label', enabled ? 'Turn game sound off' : 'Turn game sound on');
       event.currentTarget.textContent = enabled ? 'Sound on' : 'Sound off';
       world.setSound(enabled);
     });
@@ -478,7 +527,7 @@
       infoBody.hidden = !infoBody.hidden;
       infoButton.setAttribute('aria-expanded', String(!infoBody.hidden));
     });
-    shell.addEventListener('keydown', stopKeys);
+    shell.addEventListener('keydown', onShellKey);
     document.addEventListener('keydown', onKey, true);
     document.addEventListener('fullscreenchange', syncFullscreen);
     document.addEventListener('visibilitychange', syncTimer);
@@ -499,8 +548,15 @@
       form.hidden = true;
       $('.maplillion-prompt').textContent = 'Mapillion unavailable';
       $('.maplillion-start').hidden = true;
+      $('.maplillion-howto').hidden = true;
       $('.maplillion-prompt').hidden = false;
-      message('Not enough archive data', 'Twelve different answerable questions could not be built from the matched archive.');
+      if (artist !== null) {
+        message('No linked archive posts available', 'No linked archive posts are available to build a Mapillion game yet.');
+        $('.maplillion-live').textContent = 'No linked archive posts are available to build a Mapillion game yet.';
+      } else {
+        message('Not enough archive data', 'Twelve different answerable questions could not be built from the matched archive.');
+        $('.maplillion-live').textContent = 'Not enough archive data to build a Mapillion game.';
+      }
     } else {
       $('.maplillion-prompt').textContent = questions[0].prompt;
       result.hidden = true;

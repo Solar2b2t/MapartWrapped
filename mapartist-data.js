@@ -56,19 +56,29 @@
       const width = Number(get('width')), height = Number(get('height'));
       return {
         name: get('name') || 'Untitled',
-        artists: artistNames([{artists: get('artist').split(',').map(name => name.trim()).filter(Boolean)}]),
+        artists: rawArtistNames([{artists: get('artist').split(',').map(name => name.trim()).filter(Boolean)}]),
         width: Number.isSafeInteger(width) && width > 0 ? width : null,
         height: Number.isSafeInteger(height) && height > 0 ? height : null,
         type: get('type') || 'UNKNOWN', palette: get('palette') || 'UNKNOWN', url: get('image_url')
       };
     });
   }
-  const artistKey = name => name.trim().toLowerCase();
-  function artistNames(rows) {
+  const artistKey = name => String(name || '').trim().toLowerCase();
+  // "unknown" is a missing-credit placeholder, not a real artist.
+  const isUnattributed = name => typeof name === 'string' && artistKey(name) === 'unknown';
+  function rawArtistNames(rows) {
     const names = new Map();
     for (const row of rows) for (const name of row.artists) {
       const key = artistKey(name);
       if (!names.has(key)) names.set(key, name);
+    }
+    return [...names.values()];
+  }
+  function artistNames(rows) {
+    const names = new Map();
+    for (const name of rawArtistNames(rows)) {
+      if (isUnattributed(name)) continue;
+      names.set(artistKey(name), name);
     }
     return [...names.values()];
   }
@@ -90,12 +100,14 @@
   function summarize(rows, artist) {
     const key = artist === null ? null : artistKey(artist);
     const names = new Map(artistNames(rows).map(name => [artistKey(name), name]));
-    const uniqueArtists = row => [...new Set(row.artists.map(artistKey))];
+    const uniqueArtists = row => [...new Set(row.artists.map(artistKey).filter(name => name !== 'unknown'))];
     const works = key === null ? rows : rows.filter(row => row.artists.some(name => artistKey(name) === key));
     const sized = works.filter(row => row.width && row.height && Number.isSafeInteger(row.width * row.height));
     const sizes = sized.map(row => row.width * row.height).sort((a, b) => a - b);
     const totalTiles = sizes.reduce((sum, value) => sum + value, 0);
     const solo = works.filter(row => uniqueArtists(row).length === 1).length;
+    const collaborative = works.filter(row => uniqueArtists(row).length > 1).length;
+    const unattributed = works.filter(row => uniqueArtists(row).length === 0).length;
     const partners = key === null
       ? counts(works.flatMap(row => {
           const artists = uniqueArtists(row).sort(), pairs = [];
@@ -109,7 +121,7 @@
     const biggestSize = sizes[sizes.length - 1];
     const biggest = sized.filter(row => row.width * row.height === biggestSize);
     const median = sizes.length ? (sizes[Math.floor((sizes.length - 1) / 2)] + sizes[Math.floor(sizes.length / 2)]) / 2 : null;
-    return { works, sized, totalTiles, median, average: sizes.length ? totalTiles / sizes.length : null, solo, partners, biggest,
+    return { works, sized, totalTiles, median, average: sizes.length ? totalTiles / sizes.length : null, solo, collaborative, unattributed, partners, biggest,
       formats: counts(sized.map(row => `${row.width} × ${row.height}`)),
       shapes: counts(sized.map(row => row.width === row.height ? 'Square' : row.width > row.height ? 'Landscape' : 'Portrait')),
       types: counts(works.map(row => row.type)), palettes: counts(works.map(row => row.palette)),
@@ -186,7 +198,7 @@
     return {posts: matchedPosts, matchedWorks, totalWorks: works.length, ambiguousWorks, monthly, monthlyWorks,
       days: [...daily].sort((a, b) => a[0].localeCompare(b[0])), totalReactions, topPosts, emojis, rarest};
   }
-  const api = {parseCSV, artistKey, artistNames, attachmentKey, summarize, joinArchive};
+  const api = {parseCSV, artistKey, isUnattributed, rawArtistNames, artistNames, attachmentKey, summarize, joinArchive};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapartistData = api;
 })(globalThis);

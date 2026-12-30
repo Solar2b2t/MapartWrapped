@@ -88,6 +88,7 @@
       const names = new Map();
       for (const name of row.artists) {
         const key = data.artistKey(name);
+        if (data.isUnattributed(name)) continue;
         if (!names.has(key)) names.set(key, name);
       }
       for (const [key, name] of names) {
@@ -113,9 +114,13 @@
     const rank = values => {
       const value = values.get(data.artistKey(artist));
       if (value === undefined) return null;
-      let greater = 0;
-      for (const other of values.values()) if (other > value) greater++;
-      return {rank: greater + 1, value: displayNumber(value), total: values.size};
+      let greater = 0, tied = 0;
+      for (const other of values.values()) {
+        if (other > value) greater++;
+        if (other === value) tied++;
+      }
+      // Competition rank; ties share a rank and are counted in tied.
+      return {rank: greater + 1, value: displayNumber(value), total: values.size, tied};
     };
     const entries = new Map(), area = new Map(), streak = new Map(), reactions = new Map();
     for (const [key, record] of artists) {
@@ -131,10 +136,11 @@
   }
 
   function communityLeaders(rows, snapshot) {
-    const entries = [], reactions = [], streaks = [];
+    const entries = [], reactions = [], streaks = [], area = [];
     for (const [key, record] of collectArtists(rows, snapshot)) {
       if (!key) continue;
       entries.push([record.name, record.entries]);
+      if (record.area !== null) area.push([record.name, displayNumber(record.area)]);
       if (snapshot && record.posts.size) {
         reactions.push([record.name, displayNumber(reactionTotal(record))]);
         const days = longestStreak(record);
@@ -143,12 +149,36 @@
     }
     const sort = (a, b) => a[1] === b[1] ? a[0].localeCompare(b[0]) : a[1] > b[1] ? -1 : 1;
     entries.sort(sort);
+    area.sort(sort);
     reactions.sort(sort);
     streaks.sort(sort);
-    return {entries, reactions, streaks};
+    return {entries, reactions, streaks, area};
   }
 
-  const api = {reactionCombos, biggestDrops, leastReactedPosts, rankArtists, communityLeaders};
+  // Longest run of consecutive UTC days with at least one snapshot post.
+  function communityStreak(snapshot) {
+    if (!snapshot || !Array.isArray(snapshot.posts)) return null;
+    const days = new Set();
+    for (const post of snapshot.posts) {
+      const time = Date.parse(post && post.sent_at);
+      if (Number.isFinite(time)) days.add(Math.floor(time / 86400000));
+    }
+    if (!days.size) return null;
+    let best = null, startDay = null, previous = null, current = 0;
+    for (const day of [...days].sort((a, b) => a - b)) {
+      current = day === previous + 1 ? current + 1 : 1;
+      if (current === 1) startDay = day;
+      if (!best || current > best.days) best = {days: current, startDay, endDay: day};
+      previous = day;
+    }
+    return {
+      days: best.days,
+      startDate: new Date(best.startDay * 86400000).toISOString().slice(0, 10),
+      endDate: new Date(best.endDay * 86400000).toISOString().slice(0, 10)
+    };
+  }
+
+  const api = {reactionCombos, biggestDrops, leastReactedPosts, rankArtists, communityLeaders, communityStreak};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapartistInsights = api;
 })(globalThis);

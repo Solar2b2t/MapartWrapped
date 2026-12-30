@@ -15,7 +15,9 @@
     worldElement.className = 'ml-world';
     const canvas = document.createElement('canvas');
     canvas.className = 'ml-world-canvas';
-    canvas.setAttribute('aria-label', 'TNT excavation. Drag to pan, use the zoom buttons or scroll to zoom, and double-click to reset the camera.');
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'TNT excavation view. Drag or use arrow keys to pan, plus and minus to zoom, and 0 to reset the camera.');
     const controls = document.createElement('div');
     controls.className = 'ml-world-controls';
     for (const [label, text, factor] of [['Zoom in', '+', 1.25], ['Zoom out', '−', 1 / 1.25]]) {
@@ -28,9 +30,18 @@
       });
       controls.appendChild(button);
     }
+    const resetButton = document.createElement('button');
+    resetButton.type = 'button';
+    resetButton.textContent = '⟲';
+    resetButton.setAttribute('aria-label', 'Reset view');
+    resetButton.title = 'Reset view (0)';
+    resetButton.addEventListener('click', () => resetView());
+    controls.appendChild(resetButton);
     const loading = document.createElement('p');
     loading.className = 'ml-world-loading';
-    loading.textContent = 'Loading world…';
+    loading.setAttribute('role', 'status');
+    loading.setAttribute('aria-live', 'polite');
+    loading.hidden = true;
     const trail = document.createElement('div');
     trail.className = 'ml-world-trail';
     trail.setAttribute('aria-hidden', 'true');
@@ -53,6 +64,43 @@
     let engine = null, ready = null, destroyed = false, visible = false, soundOn = false;
     let frame = 0, lastFrame = 0, stepTimer = 0, token = 0, cancelPending = null, currentPercent = 0, audioContext = null;
 
+    function resetView() {
+      if (!engine) return;
+      const {world, renderer} = engine;
+      renderer.zoom = 1;
+      renderer.resize();
+      renderer.camX = renderer.targetX = (world.shaftX + 0.5) * 16;
+      renderer.camY = renderer.targetY = -world.cell * 2;
+      renderer.manualUntil = 0;
+      renderer.render();
+    }
+    function onCanvasKey(event) {
+      if (!engine) return;
+      const renderer = engine.renderer;
+      const step = 64;
+      let handled = true;
+      switch (event.key) {
+        case 'ArrowLeft': renderer.camX -= step; renderer.targetX = renderer.camX; break;
+        case 'ArrowRight': renderer.camX += step; renderer.targetX = renderer.camX; break;
+        case 'ArrowUp': renderer.camY -= step; renderer.targetY = renderer.camY; break;
+        case 'ArrowDown': renderer.camY += step; renderer.targetY = renderer.camY; break;
+        case '+': case '=': renderer.setZoomAt(1.25, canvas.clientWidth / 2, canvas.clientHeight / 2); break;
+        case '-': case '_': renderer.setZoomAt(1 / 1.25, canvas.clientWidth / 2, canvas.clientHeight / 2); break;
+        case '0': resetView(); break;
+        default: handled = false;
+      }
+      if (!handled) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key.startsWith('Arrow')) {
+        renderer.manualUntil = performance.now() + 4000;
+        renderer.clampCamera();
+        renderer.targetX = renderer.camX;
+        renderer.targetY = renderer.camY;
+        renderer.render();
+      }
+    }
+    canvas.addEventListener('keydown', onCanvasKey);
     function playSound(src, volume) {
       if (!soundOn) return;
       const audio = new Audio(src);
@@ -88,6 +136,8 @@
     }
     function load() {
       if (ready) return ready;
+      loading.hidden = false;
+      loading.textContent = 'Loading world…';
       ready = Promise.all([
         import(assetUrl('assets/tnttrivia/js/world.js')),
         import(assetUrl('assets/tnttrivia/js/explosion.js')),
@@ -109,7 +159,8 @@
         return engine;
       }).catch(error => {
         if (!destroyed) {
-          loading.textContent = 'Could not load the TNT world. Reload the page to try again.';
+          loading.hidden = false;
+        loading.textContent = 'Could not load the TNT world. Reload the page to try again.';
           console.error('Maplillion world:', error);
         }
         return null;
@@ -204,7 +255,6 @@
     }
     const observer = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
-      if (visible) load();
       syncFrame();
     });
     observer.observe(worldElement);
@@ -224,6 +274,7 @@
           }
         }
       },
+      load() { if (!destroyed) return load(); },
       reset() { return setDepth(0); },
       destroy() {
         if (destroyed) return;
@@ -232,6 +283,7 @@
         observer.disconnect();
         document.removeEventListener('visibilitychange', syncFrame);
         syncFrame();
+        canvas.removeEventListener('keydown', onCanvasKey);
         if (engine) engine.renderer.destroy();
         if (audioContext) audioContext.close().catch(() => {});
         worldElement.remove();

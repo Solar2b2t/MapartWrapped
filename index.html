@@ -1,20 +1,140 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Mapartist Wrapped</title><link rel="icon" type="image/png" href="mapartist-logo.png">
-<meta name="theme-color" content="#dfbf73"><meta name="twitter:card" content="summary">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Mapartist Wrapped"><meta property="og:title" content="Mapartist Wrapped 2026"><meta property="og:description" content="Your year in MapArt."><meta property="og:image" content="https://geigu.github.io/MapartWrapped/mapartist-logo.png"><meta property="og:image:width" content="360"><meta property="og:image:height" content="360"><meta property="og:image:alt" content="Mapartist Wrapped map logo">
-<link rel="stylesheet" href="mapartist.css?v=ui-polish1"><link rel="stylesheet" href="mapartist-network.css?v=ui-polish1"><link rel="stylesheet" href="maplillion-world.css?v=ui-polish1"><link rel="stylesheet" href="maplillion.css?v=ui-polish1"><link rel="stylesheet" href="assets/maplibre/maplibre-gl.css"><link rel="stylesheet" href="mapartist-city.css?v=ui-polish1">
-<script defer src="default-data.js?v=community2"></script><script defer src="asset-index.js"></script><script defer src="mapartist-data.js?v=community3"></script><script defer src="mapartist-insights.js?v=streak1"></script><script defer src="mapartist-network.js?v=ui-polish1"></script><script defer src="maplillion-world.js?v=ui-polish1"></script><script defer src="maplillion.js?v=ui-polish1"></script><script defer src="assets/maplibre/maplibre-gl.js"></script><script defer src="mapartist-city.js?v=ui-polish1"></script><script defer src="mapartist-share.js?v=short1"></script><script defer src="mapartist-app.js?v=ui-polish1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Mapartist Wrapped 2026</title>
+<link rel="icon" type="image/png" href="mapartist-logo.png">
+<link rel="preload" as="image" href="assets/background.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="assets/background-mobile.webp" media="(max-width: 760px)">
+<meta name="description" content="Mapartist Wrapped 2026 — a year in 2b2t map art: archive entries, Map IDs, collaborations, reactions and community moments, through December 11, 2026.">
+<meta name="theme-color" content="#0B0E0C">
+<meta name="twitter:card" content="summary">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mapartist Wrapped">
+<meta property="og:title" content="Mapartist Wrapped 2026">
+<meta property="og:description" content="Your year in MapArt — the 2026 Field Atlas for the 2b2t map-art community.">
+<meta property="og:image" content="https://geigu.github.io/MapartWrapped/mapartist-logo.png">
+<meta property="og:image:width" content="360">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="Mapartist Wrapped map logo">
+<link rel="stylesheet" href="mapartist.css?v=atlas2">
+<link rel="stylesheet" href="mapartist-network.css?v=atlas2">
+<link rel="stylesheet" href="maplillion-world.css?v=atlas2">
+<link rel="stylesheet" href="maplillion.css?v=atlas2">
+<link rel="stylesheet" href="mapartist-city.css?v=atlas2">
+<script defer src="default-data.js?v=community2"></script>
+<script defer src="asset-index.js"></script>
+<script defer src="mapartist-data.js?v=atlas2"></script>
+<script defer src="mapartist-insights.js?v=atlas2"></script>
+<script defer src="mapartist-network.js?v=atlas2"></script>
+<script defer src="maplillion-world.js?v=atlas2"></script>
+<script defer src="maplillion.js?v=atlas2"></script>
+<script defer src="mapartist-city.js?v=atlas2"></script>
+<script defer src="mapartist-share.js?v=atlas2"></script>
+<script defer src="mapartist-app.js?v=atlas2"></script>
 </head>
-<body><main class="page">
-<header class="site-header"><div class="brand"><img src="mapartist-logo.png" alt=""> <span>Mapartist Wrapped</span></div><div class="header-actions"><div id="story-share" hidden></div><button id="change" class="text-button" type="button" hidden>Change artist</button></div></header>
-<section id="start" class="start" tabindex="-1" hidden><h1>A year in map art.</h1><p class="intro">A look back at the maps and the people who made them.</p><fieldset class="scope-switch" aria-label="Choose Wrapped"><label class="scope-option"><input id="scope-artist" type="radio" name="scope" value="artist" checked><span>Artist</span></label><label class="scope-option"><input id="scope-community" type="radio" name="scope" value="community"><span>Community</span></label></fieldset><div class="search"><div id="artist-fields" class="artist-fields"><label for="artist-search">Find an artist name</label><div class="artist-combobox"><input id="artist-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="artist" aria-expanded="false" placeholder="Search artists" autocomplete="off"><label class="visually-hidden" for="artist">Choose an artist</label><select id="artist" size="6" hidden></select></div></div><button id="show" type="button">See Wrapped</button></div><p id="error" class="error" role="alert"></p><details class="faq"><summary>Frequently asked questions</summary><div class="faq-items">
-<details><summary>Are mapart posts by white roles included?</summary><p>No, posts by white roles are not included.</p></details>
-<details><summary>Where did you get this data from?</summary><p>Mapart Helper bot's database provides the map data. My own bot collected reactions and post times from the server.</p></details>
-<details><summary>Why are some maps not listed under my name?</summary><p>The project uses the Mapart Helper bot's database, so some maps may be missing or credited to the wrong artist.</p></details>
-<details><summary>Why do my maps not have an image attached?</summary><p>Images use the links saved in the Mapart Helper database. If no Discord image link was saved, we cannot display it.</p></details>
-</div></details></section>
-<section id="wrapped" class="wrapped" hidden tabindex="-1" aria-label="Artist Wrapped"><div id="progress" class="progress" aria-label="Story progress"></div><div class="story-meta"><span id="artist-title"></span><span id="position" aria-live="polite"></span></div><div id="report"></div><nav class="story-nav" aria-label="Story navigation"><button id="previous" class="secondary" type="button">Previous</button><button id="next" type="button">Next</button></nav><p class="navigation-hint">Use arrow keys or swipe to navigate.</p></section>
-</main><section id="queue" class="queue" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="queue-position" aria-describedby="queue-prompt" hidden><p id="queue-position" class="queue-position">Position in queue: 21305</p><div id="queue-chat" class="queue-chat"><p id="queue-chat-position">Position in queue: 21305</p><p id="queue-prompt"></p><div class="queue-choices"><button id="queue-agreed" type="button">AGREED</button><button id="queue-no" type="button">NOOOO!</button></div></div><div id="queue-attack" class="queue-attack" aria-hidden="true" hidden><img src="assets/hausemaster-head.png" alt=""><span class="queue-laser queue-laser-left"></span><span class="queue-laser queue-laser-right"></span></div><div id="queue-loading" class="queue-loading" hidden><p id="queue-loading-title" tabindex="-1"></p><div id="queue-progress" class="queue-progress" role="progressbar" aria-labelledby="queue-loading-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="queue-progress-fill" class="queue-progress-fill"></div></div></div></section></body></html>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" id="brand" href="./" aria-label="Mapartist Wrapped — home">
+      <img src="mapartist-logo.png" alt="">
+      <span class="brand-text"><strong>Mapartist Wrapped</strong><small>2026 · Field Atlas</small></span>
+    </a>
+    <div class="header-actions">
+      <div id="story-share" hidden></div>
+      <button id="change" class="text-button" type="button" hidden>Change artist</button>
+    </div>
+  </div>
+</header>
+<main class="page" id="main">
+  <section id="start" class="start" tabindex="-1" aria-labelledby="start-title">
+    <div class="start-copy">
+      <p class="eyebrow">Mapart Wrapped · 2026 Annual Atlas</p>
+      <h1 id="start-title">A year in map art.</h1>
+      <p class="intro">A look back at the maps and the people who made them across the 2b2t MapArt Archive.</p>
+      <p id="start-totals" class="start-totals" role="status"></p>
+      <p id="start-coverage" class="coverage-line"></p>
+      <details class="faq">
+        <summary>Frequently asked questions</summary>
+        <div class="faq-items">
+          <details><summary>What is Mapartist Wrapped?</summary><p>A look back at 2026 MapArt activity in the 2b2t MapArt Archive. Archive entries come from the Mapart Helper database; post times and reactions were collected by the archive bot.</p></details>
+          <details><summary>Which period does the data cover?</summary><p>Archive entries are the 2026 database snapshot. Discord posts and reactions cover 1 January – 11 December 2026, when the snapshot was exported. December is partial, and the final weeks of 2026 are not included.</p></details>
+          <details><summary>Are mapart posts by white roles included?</summary><p>No. Posts by white roles are not included.</p></details>
+          <details><summary>Why are some maps missing or credited to the wrong artist?</summary><p>The project uses the Mapart Helper bot’s database, so some maps may be missing or attributed incorrectly. Names are shown as recorded; spelling variants remain separate.</p></details>
+          <details><summary>Why do some maps have no image?</summary><p>Images use the links saved in the Mapart Helper database. If no Discord image link was saved, or the image is not in the local archive, it cannot be displayed.</p></details>
+          <details><summary>Why do some stats say “not available”?</summary><p>Post, reaction, streak and Mapillion statistics need a linked Discord post. Some archive entries could not be matched to a post, and some posts were not linked to an entry. These are shown as unavailable rather than zero.</p></details>
+          <details><summary>How are ties and rankings handled?</summary><p>Ties share a rank (competition ranking). Reaction totals on collaborative posts count the full post for each credited artist. Entries credited to “unknown” are treated as unattributed and left out of artist rankings.</p></details>
+          <details><summary>Where do maps and map tiles come from?</summary><p>Capital boundary comparisons use OpenStreetMap data and OpenFreeMap map tiles. Artwork belongs to its respective creators and is displayed from the project’s local archive.</p></details>
+        </div>
+      </details>
+    </div>
+    <div class="start-panel">
+      <p class="panel-kicker">Open the 2026 edition</p>
+      <fieldset class="scope-switch" aria-label="Choose Wrapped type">
+        <label class="scope-option"><input id="scope-artist" type="radio" name="scope" value="artist" checked><span>Artist</span></label>
+        <label class="scope-option"><input id="scope-community" type="radio" name="scope" value="community"><span>Community</span></label>
+      </fieldset>
+      <div class="search">
+        <div id="artist-fields" class="artist-fields">
+          <label for="artist-search">Find an artist name</label>
+          <div class="artist-combobox">
+            <input id="artist-search" type="search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="artist" aria-expanded="false" placeholder="Type an artist name" autocomplete="off" spellcheck="false">
+            <label class="visually-hidden" for="artist">Choose an artist</label>
+            <select id="artist" size="6" hidden role="listbox" aria-label="Artists"></select>
+          </div>
+          <p id="selection-hint" class="field-hint" role="status"></p>
+        </div>
+        <button id="show" type="button" disabled>Choose an artist</button>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+      <button id="queue-open" class="queue-link" type="button">Join the 2b2t queue gag →</button>
+    </div>
+  </section>
+  <section id="wrapped" class="wrapped" hidden tabindex="-1" aria-label="Wrapped story">
+    <div class="story-masthead">
+      <div class="story-identity">
+        <span class="masthead-label">Now viewing</span>
+        <span id="artist-title" class="artist-chip"></span>
+        <span id="scope-label" class="scope-label"></span>
+      </div>
+      <div class="story-progress-text"><span id="position"></span></div>
+    </div>
+    <nav id="progress" class="progress chapter-rail" aria-label="Chapters and stories"></nav>
+    <p id="slide-announce" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+    <p class="navigation-hint" id="navigation-hint">Use arrow keys or swipe to move between stories. Jump to any chapter from the rail above.</p>
+    <div id="report"></div>
+    <nav class="story-nav" aria-label="Story navigation">
+      <button id="previous" class="secondary" type="button"><span class="nav-dir">Previous</span><span id="previous-label" class="nav-label"></span></button>
+      <button id="next" type="button"><span class="nav-dir">Next</span><span id="next-label" class="nav-label"></span></button>
+    </nav>
+    <p class="key-hint">← → navigate · Home / End jump · Esc closes overlays</p>
+  </section>
+</main>
+<section id="queue" class="queue" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="queue-position" aria-describedby="queue-prompt" hidden>
+  <p id="queue-position" class="queue-position">Position in queue: 21305</p>
+  <div id="queue-chat" class="queue-chat">
+    <p id="queue-chat-position">Position in queue: 21305</p>
+    <p id="queue-prompt"></p>
+    <div class="queue-choices">
+      <button id="queue-agreed" type="button">AGREED</button>
+      <button id="queue-no" type="button">NOOOO!</button>
+    </div>
+  </div>
+  <div id="queue-attack" class="queue-attack" aria-hidden="true" hidden>
+    <img src="assets/hausemaster-head.png" alt="">
+    <span class="queue-laser queue-laser-left"></span>
+    <span class="queue-laser queue-laser-right"></span>
+  </div>
+  <div id="queue-loading" class="queue-loading" hidden>
+    <p id="queue-loading-title" tabindex="-1"></p>
+    <div id="queue-progress" class="queue-progress" role="progressbar" aria-labelledby="queue-loading-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="queue-progress-fill" class="queue-progress-fill"></div></div>
+  </div>
+  <button id="queue-skip" class="queue-skip" type="button">Skip the queue →</button>
+</section>
+<noscript><p class="noscript">Mapartist Wrapped needs JavaScript to read the archive. Please enable it and reload.</p></noscript>
+</body>
+</html>

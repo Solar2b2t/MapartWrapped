@@ -1,65 +1,136 @@
-.maplillion{position:relative;isolation:isolate;overflow:hidden;height:clamp(480px,58vh,700px);color:#fff;background:#131b25;font-family:QueueMinecraft,monospace;box-sizing:border-box}
+.maplillion{
+  --fa-ink:var(--ink,#0B0E0C);
+  --fa-raised:var(--raised,#131A15);
+  --fa-inset:var(--inset,#1C2720);
+  --fa-parchment:var(--parchment,#F5EDDF);
+  --fa-vellum:var(--vellum,#D8CCB6);
+  --fa-feldspar:var(--feldspar,#B8AD99);
+  --fa-brass:var(--brass,#C9A25B);
+  --fa-brass-light:var(--brass-light,#E8D19E);
+  --fa-terracotta:var(--terracotta,#C76B4B);
+  --fa-verdigris:var(--verdigris,#7FAE9D);
+  --fa-rule:var(--rule,#39453C);
+  --fa-serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --fa-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fa-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  height:clamp(360px,40vh,560px);
+  height:clamp(360px,40svh,560px);
+  height:clamp(360px,40dvh,560px);
+  border:1px solid var(--fa-rule);
+  color:var(--fa-parchment);
+  background:var(--fa-ink);
+  font-family:var(--fa-sans);
+  box-sizing:border-box;
+}
 .maplillion *{box-sizing:border-box}
 .maplillion [hidden]{display:none!important}
 .maplillion .ml-world{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.maplillion-hud{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;padding:clamp(12px,2vw,24px);padding-bottom:48px;pointer-events:none;text-shadow:2px 2px #000}
-.maplillion-top{display:flex;align-items:flex-start;gap:8px;width:100%}
-.maplillion-progress,.maplillion-timer{margin:0;padding:8px 12px;background:#171717dd;box-shadow:inset 0 0 0 2px #8b8b8b;color:#fff;font-size:14px;font-weight:700}
+.maplillion-hud{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;padding:max(clamp(12px,2vw,24px),env(safe-area-inset-top)) max(clamp(12px,2vw,24px),env(safe-area-inset-right)) max(56px,calc(48px + env(safe-area-inset-bottom))) max(clamp(12px,2vw,24px),env(safe-area-inset-left));pointer-events:none;text-shadow:none}
+.maplillion-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
+.maplillion-progress,.maplillion-timer{margin:0;padding:8px 12px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-raised);color:var(--fa-parchment);font-family:var(--fa-mono);font-size:13px;font-weight:700}
 .maplillion-timer{white-space:nowrap}
-.maplillion-timer[data-urgent="true"]{color:#ff8c83;box-shadow:inset 0 0 0 2px #df5a50;animation:maplillion-warning .8s ease-in-out infinite alternate}
-@keyframes maplillion-warning{to{color:#fff;background:#8e2424}}
+.maplillion-timer[data-urgent="true"]{border-color:var(--fa-terracotta);background:var(--fa-inset);color:var(--fa-parchment);animation:maplillion-warning .8s ease-in-out infinite alternate}
+@keyframes maplillion-warning{to{background:var(--fa-raised);border-color:var(--fa-brass-light)}}
 .maplillion-fullscreen{margin-left:auto}
-.maplillion-fullscreen-status{margin:6px 0 0;padding:6px 10px;background:#171717e8;color:#fff;font-size:12px}
-.maplillion .maplillion-prompt{max-width:min(600px,94%);margin:clamp(6px,1.5vh,14px) 0 0;padding:8px 14px;background:#171717dc;box-shadow:inset 0 0 0 2px #8b8b8b;text-align:center;color:#fff;font-size:clamp(16px,1.5vw,23px);line-height:1.2;letter-spacing:normal;overflow-wrap:anywhere}
+.maplillion-fullscreen-status{margin:6px 0 0;padding:6px 10px;border:1px solid var(--fa-terracotta);border-radius:2px;background:var(--fa-raised);color:var(--fa-parchment);font-size:13px;pointer-events:auto}
+.maplillion .maplillion-prompt{max-width:min(600px,94%);margin:clamp(6px,1.5vh,14px) 0 0;padding:8px 14px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-raised);text-align:center;color:var(--fa-parchment);font-family:var(--fa-sans);font-size:clamp(16px,1.5vw,23px);font-weight:600;line-height:1.25;letter-spacing:normal;overflow-wrap:anywhere}
+.maplillion-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .maplillion::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;box-shadow:inset 0 0 0 3px var(--zone),inset 0 0 80px 12px var(--zone);opacity:0;transition:opacity .4s}
 .maplillion[data-zone]::after{opacity:.65}
-.maplillion[data-zone="0"]{--zone:#aeb4b4}
-.maplillion[data-zone="1"]{--zone:#8fd6ff}
-.maplillion[data-zone="2"]{--zone:#ef7167}
-.maplillion[data-zone="3"]{--zone:#efb448}
+.maplillion[data-zone="0"]{--zone:var(--fa-feldspar)}
+.maplillion[data-zone="1"]{--zone:var(--fa-verdigris)}
+.maplillion[data-zone="2"]{--zone:var(--fa-terracotta)}
+.maplillion[data-zone="3"]{--zone:var(--fa-brass)}
 .maplillion-brand{text-align:center;margin-top:8px}
-.maplillion .maplillion-brand h2{margin:0;color:#fff;font-size:clamp(22px,2vw,32px);line-height:1.1}
-.maplillion-splash{margin:4px 0 0;color:#e3c777;font-size:12px}
+.maplillion .maplillion-brand h3{margin:0;color:var(--fa-parchment);font-family:QueueMinecraft,monospace;font-size:clamp(22px,2vw,32px);font-weight:700;line-height:1.1}
+.maplillion-splash{margin:4px 0 0;color:var(--fa-brass-light);font-size:12px}
 .maplillion-splash img{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.25em;object-fit:contain;image-rendering:pixelated}
-.maplillion .maplillion-start{display:block;width:min(250px,100%);margin:auto;border-color:#f3de9c #8c682c #8c682c #f3de9c;background:#c09a48;color:#111;text-shadow:none}
-.maplillion-final{position:absolute;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;padding:16px;background:#080808;pointer-events:auto;text-align:center}
+.maplillion-howto{width:min(560px,100%);margin:0 auto 10px;padding:7px 10px;border:1px solid var(--fa-rule);border-radius:2px;background:var(--fa-raised);color:var(--fa-vellum);font-size:13px;line-height:1.45;text-align:center;pointer-events:auto}
+.maplillion .maplillion-start{display:block;width:min(250px,100%);margin:auto;border-color:var(--fa-brass-light);background:var(--fa-brass);color:var(--fa-ink);font-weight:700}
+.maplillion .maplillion-start:hover{border-color:var(--fa-brass-light);background:var(--fa-brass-light);color:var(--fa-ink)}
+.maplillion-final{position:absolute;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;padding:16px;border:1px solid var(--fa-rule);background:var(--fa-ink);pointer-events:auto;text-align:center}
 .maplillion-final-inner{width:min(560px,100%);margin:auto}
-.maplillion .maplillion-final-fullscreen{position:absolute;top:12px;right:12px}
+.maplillion .maplillion-final-fullscreen{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
 .maplillion-final:has(.maplillion-final-fullscreen:not([hidden])){padding-top:68px}
-.maplillion .maplillion-final h2{margin:0;color:#fff;font-size:clamp(32px,5vw,52px);line-height:1.1}
-.maplillion-final-depth{margin:8px 0;color:#e6c875;font-size:clamp(26px,4vw,40px);font-weight:700}
-.maplillion-final-fastest,.maplillion-final-best{margin:6px 0;color:#eee;font-size:clamp(13px,1.3vw,16px);line-height:1.4;overflow-wrap:anywhere}
-.maplillion-final label{display:block;margin-top:12px;color:#aaa;text-align:left;font-size:12px}
-.maplillion-share-text{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #777;border-radius:0;background:#151515;color:#fff;font:14px/1.3 sans-serif;resize:vertical}
-.maplillion-final-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}
-.maplillion-copy-status{min-height:1.4em;margin:8px 0 0;color:#e6c875;font-size:12px}
+.maplillion .maplillion-final h3{margin:0;color:var(--fa-parchment);font-family:QueueMinecraft,monospace;font-size:clamp(32px,5vw,52px);line-height:1.1}
+.maplillion-final-depth{margin:8px 0;color:var(--fa-brass-light);font-family:var(--fa-serif);font-size:clamp(26px,4vw,40px);font-weight:700}
+.maplillion-final-fastest,.maplillion-final-best{margin:6px 0;color:var(--fa-vellum);font-size:clamp(13px,1.3vw,16px);line-height:1.4;overflow-wrap:anywhere}
+.maplillion-final label{display:block;margin-top:12px;color:var(--fa-vellum);text-align:left;font-size:13px}
+.maplillion-share-text{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-inset);color:var(--fa-parchment);font:16px/1.35 var(--fa-sans);resize:vertical}
+.maplillion-final-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.maplillion-copy-status{min-height:1.4em;margin:8px 0 0;color:var(--fa-brass-light);font-size:13px}
 .maplillion-bottom{width:min(560px,100%);margin-top:auto;pointer-events:auto}
-.maplillion-result{display:grid;gap:4px;width:fit-content;max-width:100%;max-height:min(32vh,240px);overflow:auto;margin:0 auto 9px;padding:8px 14px;background:#171717e8;line-height:1.35;text-align:center;overflow-wrap:anywhere}
-.maplillion-result strong{color:#ffdd87;font-size:17px}
-.maplillion-result[data-category="0"] strong{color:#c8cdcc}
-.maplillion-result[data-category="1"] strong{color:#8fd6ff}
-.maplillion-result[data-category="2"] strong{color:#ff8779}
-.maplillion-result[data-category="3"] strong{color:#ffe8a1}
-.maplillion-result[data-suggestion="true"] strong{color:#8fd6ff}
+.maplillion-result{display:grid;gap:4px;width:fit-content;max-width:100%;max-height:min(32vh,240px);overflow:auto;margin:0 auto 9px;padding:8px 14px;border:1px solid var(--fa-rule);border-radius:2px;background:var(--fa-raised);color:var(--fa-vellum);line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.maplillion-result strong{color:var(--fa-brass-light);font-size:17px}
+.maplillion-result[data-category="0"] strong{color:var(--fa-feldspar)}
+.maplillion-result[data-category="1"] strong{color:var(--fa-verdigris)}
+.maplillion-result[data-category="2"] strong{color:var(--fa-terracotta)}
+.maplillion-result[data-category="3"] strong{color:var(--fa-brass-light)}
+.maplillion-result[data-suggestion="true"] strong{color:var(--fa-verdigris)}
 .maplillion-result span{font-size:14px}
 .maplillion-history{margin:4px 0 0;padding-left:22px;text-align:left;font-size:13px}
-.maplillion-form label{display:block;font-size:13px;font-weight:700;text-shadow:2px 2px #000}
-.maplillion input{display:block;width:100%;margin-top:5px;padding:12px;border:2px solid #b4b4b4;border-radius:0;background:#111e;color:#fff;font:inherit;font-size:16px;text-shadow:none}
-.maplillion-actions{display:flex;gap:8px;margin-top:8px}
-.maplillion button{min-height:42px;padding:9px 16px;border:2px solid;border-color:#ddd #3d3d3d #3d3d3d #ddd;border-radius:0;background:#686868;color:#fff;font:inherit;font-size:14px;font-weight:700;text-shadow:2px 2px #333;cursor:pointer;pointer-events:auto}
-.maplillion button:hover{background:#858585}
-.maplillion button:focus-visible,.maplillion input:focus-visible,.maplillion a:focus-visible{outline:3px solid #ffe38b;outline-offset:3px}
+.maplillion-form label{display:block;font-size:13px;font-weight:700;color:var(--fa-parchment);text-shadow:none}
+.maplillion input{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-inset);color:var(--fa-parchment);font:inherit;font-size:16px;text-shadow:none}
+.maplillion-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.maplillion button{min-width:44px;min-height:44px;padding:9px 16px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-raised);color:var(--fa-brass-light);font:inherit;font-size:14px;font-weight:600;text-shadow:none;cursor:pointer;pointer-events:auto}
+.maplillion button:hover{border-color:var(--fa-brass-light);background:var(--fa-inset);color:var(--fa-parchment)}
+.maplillion button:focus-visible,.maplillion input:focus-visible,.maplillion textarea:focus-visible,.maplillion a:focus-visible,.maplillion .ml-world-canvas:focus-visible{outline:3px solid var(--fa-brass-light);outline-offset:3px}
 .maplillion-actions button:first-child{flex:1}
 .maplillion-next{display:block;width:100%}
-.maplillion .maplillion-sound{position:absolute;right:12px;bottom:10px;z-index:5;min-height:30px;padding:4px 8px;font-size:11px}
-.maplillion-info{position:absolute;left:12px;right:12px;bottom:10px;z-index:5;pointer-events:none}
-.maplillion .maplillion-info-button{display:grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;border:1px solid #b8b8b8;border-radius:50%;background:#111e;color:#fff;font:700 17px/1 sans-serif;text-shadow:none}
-.maplillion-info-body{position:absolute;left:0;bottom:calc(100% + 8px);width:min(400px,100%);max-height:min(60vh,300px);overflow:auto;padding:14px;background:#111e;border:1px solid #8b8b8b;font-size:12px;line-height:1.5;text-align:left;pointer-events:auto}
+.maplillion .maplillion-sound{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;min-width:44px;min-height:44px;padding:8px 12px;font-size:12px}
+.maplillion-info{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+.maplillion .maplillion-info-button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--fa-brass);border-radius:50%;background:var(--fa-raised);color:var(--fa-brass-light);font:700 18px/1 var(--fa-sans);text-shadow:none;pointer-events:auto}
+.maplillion-info-body{position:absolute;left:0;bottom:calc(100% + 8px);width:min(400px,100%);max-height:min(60vh,300px);overflow:auto;padding:14px;border:1px solid var(--fa-brass);border-radius:2px;background:var(--fa-raised);color:var(--fa-vellum);font-size:13px;line-height:1.5;text-align:left;pointer-events:auto}
 .maplillion-info-body p{margin:0 0 10px}.maplillion-info-body p:last-child{margin:0}
-.maplillion a{color:#fff}
-.maplillion:fullscreen,.maplillion.maplillion-expanded{position:fixed;inset:0;z-index:2000;width:100%;height:100%;min-height:0}
-.maplillion:fullscreen .maplillion-hud,.maplillion-expanded .maplillion-hud{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-@media(max-width:600px){.maplillion{height:clamp(480px,65svh,600px)}.maplillion-hud{padding:10px 10px 48px}.maplillion .maplillion-prompt{max-width:100%;margin-top:8px;font-size:16px}.maplillion-progress,.maplillion-timer{padding:8px;font-size:11px}.maplillion button{padding:8px 10px}.maplillion .maplillion-info-button{padding:0}}
-@media(max-height:560px){.maplillion-hud{overflow:auto}.maplillion-top,.maplillion-prompt,.maplillion-bottom,.maplillion-brand{flex-shrink:0}.maplillion .maplillion-prompt{margin-top:5px;padding:5px 10px;font-size:16px}.maplillion-result{margin-bottom:4px;padding:4px 8px}.maplillion input{padding:6px}}
-@media(max-height:560px){.maplillion-brand{margin-top:3px}.maplillion .maplillion-brand h2{font-size:20px}.maplillion-splash{font-size:10px}.maplillion-final{place-items:start center;padding:16px}}
+.maplillion a{color:var(--fa-brass-light)}
+.maplillion:fullscreen,.maplillion.maplillion-expanded{position:fixed;inset:0;z-index:2000;width:100%;height:100%;min-height:0;border-color:var(--fa-rule);background:var(--fa-ink)}
+.maplillion:fullscreen .maplillion-hud,.maplillion-expanded .maplillion-hud{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(56px,calc(48px + env(safe-area-inset-bottom))) max(12px,env(safe-area-inset-left))}
+@media(max-width:600px){
+  .maplillion{height:clamp(300px,35svh,440px);height:clamp(300px,35dvh,440px)}
+  .maplillion-hud{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(56px,calc(48px + env(safe-area-inset-bottom))) max(10px,env(safe-area-inset-left))}
+  .maplillion-top{gap:6px}
+  .maplillion .maplillion-prompt{max-width:100%;margin-top:8px;font-size:16px}
+  .maplillion-progress,.maplillion-timer{padding:8px;font-size:12px}
+  .maplillion-howto{font-size:12px}
+  .maplillion button{padding:8px 10px}
+  .maplillion .maplillion-info-button{padding:0}
+  .maplillion .maplillion-sound{font-size:12px}
+}
+@media(max-width:360px){
+  .maplillion-top{gap:4px}
+  .maplillion-progress,.maplillion-timer{padding:7px 8px;font-size:12px}
+  .maplillion-final-actions{flex-direction:column}
+  .maplillion-final-actions button{width:100%}
+}
+@media(max-height:560px){
+  .maplillion-hud{overflow:auto}
+  .maplillion-top,.maplillion-prompt,.maplillion-bottom,.maplillion-brand,.maplillion-howto{flex-shrink:0}
+  .maplillion .maplillion-prompt{margin-top:5px;padding:5px 10px;font-size:16px}
+  .maplillion-result{margin-bottom:4px;padding:4px 8px}
+  .maplillion input{padding:6px}
+  .maplillion-brand{margin-top:3px}
+  .maplillion .maplillion-brand h3{font-size:20px}
+  .maplillion-splash{font-size:10px}
+  .maplillion-final{place-items:start center;padding:16px}
+}
+.maplillion:not(.is-playing) .maplillion-hud{justify-content:flex-start}
+.maplillion:not(.is-playing) .maplillion-top{display:none}
+.maplillion:not(.is-playing) .maplillion-bottom{margin-top:10px}
+@media(max-height:820px){
+  .maplillion:not(.is-playing) .maplillion-howto{display:none}
+  .maplillion:not(.is-playing) .maplillion-brand{margin-top:0}
+}
+@media(max-width:600px){
+  .maplillion:not(.is-playing) .maplillion-hud{padding-top:8px}
+  .maplillion:not(.is-playing) .maplillion-brand h3{font-size:20px}
+  .maplillion:not(.is-playing) .maplillion-bottom{margin-top:6px}
+}
+@media(max-height:660px){
+  .maplillion:not(.is-playing) .maplillion-brand{display:none}
+  .maplillion:not(.is-playing) .maplillion-hud{padding-top:6px}
+  .maplillion:not(.is-playing) .maplillion-bottom{margin-top:0}
+}
 @media(prefers-reduced-motion:reduce){.maplillion-timer[data-urgent="true"]{animation:none}.maplillion::after{transition:none}}

@@ -141,12 +141,12 @@
     instances.get(root)?.destroy();
     const abort = new AbortController(), options = {signal: abort.signal};
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let map = null, frame = 0, hintTimer = 0, fullscreenSequence = 0, shown = false, started = false, finished = false, destroyed = false;
+    let map = null, frame = 0, hintTimer = 0, fullscreenSequence = 0, shown = false, started = false, finished = false, destroyed = false, mapUnavailable = false;
     let city = null, cityList = [], boundary = null, grid = null, area = 0, center = null, target = 0, generation = 0;
     const initialId = cityId === undefined ? new URLSearchParams(window.location?.search || '').get('city') : cityId;
-    root.dataset.cityId = berlin;
+    root.dataset.cityId = '';
     root.classList.add('mapartist-city');
-    root.innerHTML = `<div class="city-head"><div><span class="city-label">AREA COMPARISON</span><label class="city-select-label">Capital <select class="city-select" aria-label="Select capital" disabled></select></label><h3></h3></div><div class="city-result" aria-live="polite"><strong></strong><span></span></div></div><div class="city-map"><div class="city-map-view" aria-label="Interactive globe"></div><div class="city-controls" aria-label="Map controls"><button type="button" data-action="in" aria-label="Zoom in">+</button><button type="button" data-action="out" aria-label="Zoom out">−</button><button type="button" data-action="city">City</button><button type="button" data-action="globe">Globe</button><button type="button" data-action="fullscreen" aria-label="Toggle fullscreen">⛶</button></div><div class="city-status" role="status">Globe loads when this slide is shown.</div><button class="city-retry" type="button" hidden>Retry</button></div><p class="city-note">Each square represents one map’s area. Locations are illustrative; the city fills once even above 100%.</p><details class="city-note"><summary>Data sources</summary><p>Boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Capitals: <a href="https://github.com/mledoze/countries">World countries</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), supplemented from <a href="https://en.wikipedia.org/wiki/List_of_countries_with_multiple_capitals">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p></details>`;
+    root.innerHTML = `<div class="city-head"><div><span class="city-label">AREA COMPARISON</span><label class="city-select-label">Capital <select class="city-select" aria-label="Select capital" disabled></select></label><h3></h3></div><div class="city-result" aria-live="polite"><strong id="city-result-value"></strong><span id="city-result-detail"></span></div></div><div class="city-map"><div class="city-map-view" role="region" aria-label="Interactive globe" aria-describedby="city-result-detail city-result-note"></div><div class="city-controls" aria-label="Map controls"><button type="button" data-action="in" aria-label="Zoom in">+</button><button type="button" data-action="out" aria-label="Zoom out">−</button><button type="button" data-action="city">City</button><button type="button" data-action="globe">Globe</button><button type="button" data-action="fullscreen" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">⛶</button></div><div class="city-status" role="status">Globe loads when this slide is shown.</div><button class="city-retry" type="button" hidden>Retry</button></div><p class="city-note">Each square represents one map’s area. Locations are illustrative; the city fills once even above 100%.</p><details class="city-note"><summary>Data sources</summary><p>Boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Capitals: <a href="https://github.com/mledoze/countries">World countries</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), supplemented from <a href="https://en.wikipedia.org/wiki/List_of_countries_with_multiple_capitals">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p></details>`;
     const exitButton = document.createElement('button');
     exitButton.type = 'button'; exitButton.className = 'city-exit'; exitButton.textContent = '← Back to Wrapped';
     root.prepend(exitButton);
@@ -162,24 +162,62 @@
     shell.appendChild(attribution);
     const hint = document.createElement('div');
     hint.className = 'city-escape-hint'; hint.hidden = true;
+    hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
     hint.innerHTML = 'Use Back to Wrapped to return <button type="button" aria-label="Dismiss fullscreen hint">×</button>';
     shell.appendChild(hint);
     hint.querySelector('button').addEventListener('click', () => { hint.hidden = true; }, options);
     const boundaryNote = document.createElement('p');
     boundaryNote.className = 'city-note';
+    boundaryNote.id = 'city-result-note';
     boundaryNote.hidden = true;
     root.querySelector('.city-result').appendChild(boundaryNote);
-    function error(message) { status.textContent = message; retry.hidden = false; }
+    const toggleButton = root.querySelector('[data-action="fullscreen"]');
+    let wasExpanded = false;
+    function error(message) {
+      status.textContent = message;
+      retry.hidden = false;
+      if (!result.textContent || result.textContent === 'Loading…') {
+        result.textContent = 'Not available';
+        detail.textContent = 'The map preview could not be loaded, and this city comparison could not be completed.';
+      }
+    }
+    function syncExpanded() {
+      const active = document.fullscreenElement === root || root.classList.contains('city-expanded');
+      if (active) {
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-label', `Area comparison: ${city ? `${city.name}, ${city.country}` : 'capital city'}`);
+      } else if (root.getAttribute('role') === 'dialog') {
+        root.removeAttribute('role');
+        root.removeAttribute('aria-modal');
+        root.removeAttribute('aria-label');
+      }
+      toggleButton.setAttribute('aria-pressed', String(active));
+      const label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      toggleButton.setAttribute('aria-label', label);
+      toggleButton.title = label;
+      if (active && !wasExpanded) {
+        wasExpanded = true;
+        requestAnimationFrame(() => {
+          if (!destroyed && (document.fullscreenElement === root || root.classList.contains('city-expanded'))) exitButton.focus();
+        });
+      } else if (!active && wasExpanded) {
+        wasExpanded = false;
+        requestAnimationFrame(() => {
+          if (!destroyed && !(document.fullscreenElement === root || root.classList.contains('city-expanded'))) toggleButton.focus();
+        });
+      }
+    }
     function cameraZoom() {
       const metres = Math.max(128, Math.sqrt(Math.max(0, target) * 1000000));
       return Math.max(10, Math.min(16, Math.log2(40075016.686 * Math.cos(center[1] * Math.PI / 180) / (metres * 2.5))));
     }
     function exitExpanded() {
       fullscreenSequence++; clearTimeout(hintTimer); hint.hidden = true;
-      root.classList.remove('city-expanded'); map?.resize();
+      root.classList.remove('city-expanded'); map?.resize(); syncExpanded();
     }
     function enterExpanded() {
-      root.classList.add('city-expanded'); map?.resize();
+      root.classList.add('city-expanded'); map?.resize(); syncExpanded();
     }
     function leaveFullscreen() {
       if (document.fullscreenElement === root) document.exitFullscreen?.();
@@ -258,11 +296,17 @@
         const hasNames = String(data.source || '').includes('GeoNames');
         attribution.innerHTML = [hasBoundaries ? '<a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a>' : '', hasNames ? '<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>' : ''].filter(Boolean).join(' · ');
         attribution.hidden = !hasBoundaries && !hasNames;
-        status.textContent = map?.isStyleLoaded() ? '' : 'Loading map…';
-        retry.hidden = true; installLayers();
+        if (!map) {
+          status.textContent = mapUnavailable ? 'Globe unavailable. The numerical comparison is shown; the map preview could not be loaded.' : 'Loading map…';
+          retry.hidden = !mapUnavailable;
+        } else {
+          status.textContent = map.isStyleLoaded() ? '' : 'Loading map…';
+          retry.hidden = true;
+        }
+        installLayers();
       } catch (err) {
         if (!destroyed && current === generation) {
-          boundaries.delete(city.id); result.textContent = 'Not available'; detail.textContent = '';
+          boundaries.delete(city.id); result.textContent = 'Not available'; detail.textContent = `Boundary data unavailable for ${city.name}. Try another capital or retry.`;
           error(`${city.name}: ${err.message}.`);
         }
       }
@@ -276,6 +320,7 @@
       sourceDetail.hidden = true; sourceDetail.textContent = '';
       attribution.hidden = true;
       root.dataset.cityId = city.id;
+      root.dispatchEvent(new CustomEvent('mapartist-city-change', {bubbles: true, detail: {cityId: city.id}}));
       select.value = city.id; heading.textContent = `${city.name}, ${city.country}`;
       view.setAttribute('aria-label', `Interactive globe showing ${city.name}, ${city.country}`);
       result.textContent = 'Loading…'; detail.textContent = ''; loadBoundary();
@@ -292,15 +337,15 @@
       } catch (err) { if (!destroyed) error('Capital list unavailable. Check your connection and retry.'); }
     }
     function initMap() {
-      if (!window.maplibregl) { error('Globe unavailable. MapLibre could not be loaded. Check your connection and retry.'); return; }
-      map?.remove(); map = null; status.textContent = 'Loading globe…'; retry.hidden = true;
+      if (!window.maplibregl) { mapUnavailable = true; error('Globe unavailable. MapLibre could not be loaded. Check your connection and retry.'); return; }
+      map?.remove(); map = null; mapUnavailable = false; status.textContent = 'Loading globe…'; retry.hidden = true;
       try {
         map = new window.maplibregl.Map({container: view, center: [10, 30], zoom: 1.2, attributionControl: {compact: true}, style: 'https://tiles.openfreemap.org/styles/dark'});
         map.on('load', () => { if (destroyed) return; map.setProjection({type: 'globe'}); if (boundary) { status.textContent = ''; retry.hidden = true; } installLayers(); });
         map.on('idle', installLayers);
         map.on('error', () => { if (!destroyed) error('Map tiles could not be loaded. Check your connection and retry.'); });
         map.resize(); if (boundary) installLayers(); else if (city) loadBoundary();
-      } catch (err) { error('Globe unavailable. WebGL or the map service could not be started. Retry when online.'); }
+      } catch (err) { mapUnavailable = true; error('Globe unavailable. WebGL or the map service could not be started. Retry when online.'); }
     }
     select.addEventListener('change', () => choose(select.value), options);
     root.querySelector('.city-controls').addEventListener('click', event => {
@@ -319,11 +364,31 @@
       if (action === 'globe') map.flyTo({center: [10, 30], zoom: 1.2, bearing: 0, pitch: 0, duration});
     }, options);
     retry.addEventListener('click', () => { if (!cityList.length) loadCapitals(); else if (!map) initMap(); else if (!boundary) loadBoundary(); else initMap(); }, options);
-    document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== root) exitExpanded(); else map?.resize(); }, options);
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement !== root) exitExpanded();
+      else { map?.resize(); syncExpanded(); }
+    }, options);
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
+      const active = document.fullscreenElement === root || root.classList.contains('city-expanded');
+      if (!active) return;
+      event.stopPropagation();
       if (root.classList.contains('city-expanded')) exitExpanded();
       else if (document.fullscreenElement === root) document.exitFullscreen?.();
+    }, options);
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      if (!(document.fullscreenElement === root || root.classList.contains('city-expanded'))) return;
+      const focusables = [...root.querySelectorAll('button, select, input, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && !el.hidden && !el.closest('[hidden]') && el.getClientRects().length);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !root.contains(current))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (current === last || !root.contains(current))) {
+        event.preventDefault(); first.focus();
+      }
     }, options);
     for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel']) root.addEventListener(type, event => event.stopPropagation(), options);
     const instance = {
@@ -333,9 +398,9 @@
         if (document.fullscreenElement === root) document.exitFullscreen?.();
         finished = true; renderFinal();
       },
-      destroy() { destroyed = true; generation++; cancelAnimationFrame(frame); clearTimeout(hintTimer); map?.stop(); abort.abort(); if (document.fullscreenElement === root) document.exitFullscreen?.(); exitExpanded(); map?.remove(); map = null; root.replaceChildren(); root.classList.remove('mapartist-city'); if (instances.get(root) === instance) instances.delete(root); }
+      destroy() { destroyed = true; generation++; cancelAnimationFrame(frame); clearTimeout(hintTimer); map?.stop(); abort.abort(); if (document.fullscreenElement === root) document.exitFullscreen?.(); exitExpanded(); map?.remove(); map = null; root.replaceChildren(); root.classList.remove('mapartist-city'); root.removeAttribute('role'); root.removeAttribute('aria-modal'); root.removeAttribute('aria-label'); if (instances.get(root) === instance) instances.delete(root); }
     };
-    instances.set(root, instance); loadCapitals(); return instance;
+    instances.set(root, instance); syncExpanded(); loadCapitals(); return instance;
   }
 
   window.MapartistCity = {mount, compare, geometryArea, coverageGrid};
